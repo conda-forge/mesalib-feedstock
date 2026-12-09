@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "26.3.1"
+  version: "26.3.2"
 
 recipe:
   name: mesalib
@@ -9,7 +9,7 @@ recipe:
 
 source:
   url: https://archive.mesa3d.org/mesa-${{ version }}.tar.xz
-  sha256: 4e4e438eac7b840a9383988cbb7c08dad8041da544b9319fc26d319fa7348961
+  sha256: a517285df253e605b5f5cb3ed600c2b2d44540e32ce46aa118d244bec89b103d
   patches:
     - if: win
       then:
@@ -19,7 +19,7 @@ source:
     - patches/0003-vulkan-runtime-mark-frame-pacer-query-result-ASSERTED.patch
 
 build:
-  number: 2
+  number: 0
 
 outputs:
   - package:
