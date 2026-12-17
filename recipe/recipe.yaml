@@ -19,7 +19,7 @@ source:
     - patches/0003-vulkan-runtime-mark-frame-pacer-query-result-ASSERTED.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
   - package:
@@ -453,6 +453,8 @@ outputs:
                 then: test -f $PREFIX/share/vulkan/icd.d/lvp_icd.ppc64le.json
               # lavapipe alone, no second ICD riding along
               - test 1 -eq "$(ls $PREFIX/share/vulkan/icd.d/ | wc -l)"
+              # library_path is relative to the manifest, not the build prefix
+              - grep -q 'library_path.*"\.\./\.\./\.\./lib/libvulkan_lvp' $PREFIX/share/vulkan/icd.d/lvp_icd.*.json
           - if: win
             then:
               - if not exist %LIBRARY_PREFIX%\bin\vulkan_lvp.dll exit 1
@@ -528,6 +530,7 @@ outputs:
       - script:
           - test -f $PREFIX/lib/libvulkan_intel${SHLIB_EXT}
           - test -f $PREFIX/share/vulkan/icd.d/intel_icd.x86_64.json
+          - grep -q 'library_path.*"\.\./\.\./\.\./lib/libvulkan_intel' $PREFIX/share/vulkan/icd.d/intel_icd.x86_64.json
           - test -f $PREFIX/share/drirc.d/00-anv-defaults.conf
 
   - package:
@@ -597,6 +600,7 @@ outputs:
       - script:
           - test -f $PREFIX/lib/libvulkan_intel_hasvk${SHLIB_EXT}
           - test -f $PREFIX/share/vulkan/icd.d/intel_hasvk_icd.x86_64.json
+          - grep -q 'library_path.*"\.\./\.\./\.\./lib/libvulkan_intel_hasvk' $PREFIX/share/vulkan/icd.d/intel_hasvk_icd.x86_64.json
           - test -f $PREFIX/share/drirc.d/00-hasvk-defaults.conf
 
   - package:
@@ -666,6 +670,7 @@ outputs:
       - script:
           - test -f $PREFIX/lib/libvulkan_virtio${SHLIB_EXT}
           - test -f $PREFIX/share/vulkan/icd.d/virtio_icd.x86_64.json
+          - grep -q 'library_path.*"\.\./\.\./\.\./lib/libvulkan_virtio' $PREFIX/share/vulkan/icd.d/virtio_icd.x86_64.json
           - test -f $PREFIX/share/drirc.d/00-venus-defaults.conf
 
   - package:
@@ -776,6 +781,7 @@ outputs:
       - script:
           - test -f $PREFIX/lib/libvulkan_kosmickrisp${SHLIB_EXT}
           - test -f $PREFIX/share/vulkan/icd.d/kosmickrisp_mesa_icd.aarch64.json
+          - grep -q 'library_path.*"\.\./\.\./\.\./lib/libvulkan_kosmickrisp' $PREFIX/share/vulkan/icd.d/kosmickrisp_mesa_icd.aarch64.json
 
   - package:
       name: mesa-intel

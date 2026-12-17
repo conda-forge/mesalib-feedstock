@@ -65,3 +65,10 @@ meson setup builddir/ \
 ninja -C builddir/ -j ${CPU_COUNT}
 
 ninja -C builddir/ install
+
+# Off Windows mesa writes $PREFIX/lib into the manifest's library_path. Make it
+# relative to the manifest, as mesa does on Windows, so a moved env still loads it
+for icd in "${PREFIX}"/share/vulkan/icd.d/*.json; do
+  sed -i.bak "s|\"${PREFIX}/lib/|\"../../../lib/|" "${icd}"
+  rm "${icd}.bak"
+done
