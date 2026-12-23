@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "26.3.2"
+  version: "26.3.3"
 
 recipe:
   name: mesalib
@@ -9,7 +9,7 @@ recipe:
 
 source:
   url: https://archive.mesa3d.org/mesa-${{ version }}.tar.xz
-  sha256: a517285df253e605b5f5cb3ed600c2b2d44540e32ce46aa118d244bec89b103d
+  sha256: 36d5dd6f96244ceb3ab27e93cd20da63c8c57800151d032955d4d7adc81df025
   patches:
     - if: win
       then:
