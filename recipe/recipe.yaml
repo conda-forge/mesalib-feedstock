@@ -19,7 +19,7 @@ source:
     - patches/0003-vulkan-runtime-mark-frame-pacer-query-result-ASSERTED.patch
 
 build:
-  number: 0
+  number: 1
 
 outputs:
   - package:
@@ -97,6 +97,7 @@ outputs:
           - grep -q wl_display_ $PREFIX/lib/libEGL_mesa${SHLIB_EXT}
           - grep -q xcb_connect $PREFIX/lib/libEGL_mesa${SHLIB_EXT}
           - test -f $PREFIX/share/glvnd/egl_vendor.d/50_mesa.json
+          - test -f $PREFIX/etc/glvnd/egl_vendor.d/50_mesa.json
           - pkg-config --exists gbm
           # ... and not a single driver registered.
           - test -z "$(find $PREFIX/lib/dri -type l -name '*_dri.so')"
@@ -107,6 +108,19 @@ outputs:
           - test ! -e $PREFIX/include/dxguids/dxguids.h
           - test ! -e $PREFIX/lib/libDirectX-Guids.a
           - test ! -e $PREFIX/lib/pkgconfig/DirectX-Headers.pc
+      # The EGL loader finds this mesa without __EGL_VENDOR_LIBRARY_DIRS being set.
+      # 0x3055 is EGL_EXTENSIONS; without a display it lists the client extensions.
+      - requirements:
+          run:
+            - python
+            - libegl
+        script:
+          - >-
+            python -c "import ctypes;
+            egl = ctypes.CDLL('libEGL.so.1');
+            egl.eglQueryString.restype = ctypes.c_char_p;
+            egl.eglQueryString.argtypes = [ctypes.c_void_p, ctypes.c_int];
+            assert b'EGL_MESA_platform_surfaceless' in (egl.eglQueryString(None, 0x3055) or b'')"
 
   - package:
       name: mesa-llvmpipe

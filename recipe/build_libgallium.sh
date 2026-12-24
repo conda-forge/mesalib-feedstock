@@ -62,6 +62,12 @@ ninja -C builddir/ -j ${CPU_COUNT}
 
 ninja -C builddir/ install
 
+# conda-forge's libglvnd looks for EGL vendors in $PREFIX/etc/glvnd/egl_vendor.d
+# and $PREFIX/usr/share/glvnd/egl_vendor.d, not in $PREFIX/share, where mesa
+# installs 50_mesa.json: without this link the EGL loader never finds this mesa.
+mkdir -p $PREFIX/etc/glvnd/egl_vendor.d
+ln -s ../../../share/glvnd/egl_vendor.d/50_mesa.json $PREFIX/etc/glvnd/egl_vendor.d/50_mesa.json
+
 # The gallium "megadriver" model: each <driver>_dri.so is only a symlink to the
 # generic libdril_dri.so loader stub, and the symlink's *name* is what tells the
 # loader which driver to pick.  Those symlinks are the per-driver packages'
